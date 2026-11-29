@@ -157,5 +157,5 @@ repository from now on is GPLv3.
 
 An installer is a binary, and the GPL wants the matching source beside it. For
 any release, that is the repository at the tag it was built from
-(`git checkout v0.4.0`), including the vendored libraries under `web/vendor/`,
+(`git checkout v<version>`), including the vendored libraries under `web/vendor/`,
 which keep their own permissive licences (MIT) and are compatible with this one.
