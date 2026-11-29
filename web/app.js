@@ -58,8 +58,13 @@ const MAP_EXT   = /\.(geojson|gpx|kml)$/i;
 const MODEL_EXT = /\.(glb|gltf|obj|stl|fbx|ply|dae|blend)$/i;
 const IMG_EXT = /\.(png|jpe?g|gif|webp|avif|bmp|svg)$/i;
 const PDF_EXT = /\.pdf$/i;
-const VID_EXT = /\.(mp4|webm|mov|mkv)$/i;
-const AUD_EXT = /\.(mp3|wav|ogg|m4a|flac)$/i;
+const VID_EXT = /\.(mp4|m4v|webm|mov|mkv)$/i;
+const AUD_EXT = /\.(mp3|wav|ogg|m4a|flac|opus)$/i;
+
+/* The one place the version lives. src-tauri/tauri.conf.json and Cargo.toml carry the
+   same number for the installer; this constant is what the About sheet, the window
+   title and exported bundles report, so they can never drift apart. */
+const APP_VERSION = '0.3.0';
 
 /* ---------------------------------------------------------------- storage */
 const idb = {
@@ -232,7 +237,7 @@ const localVault = {
       seen.add(id); ids.push(id);
       entries.push({ name: 'blobs/' + id, data: new Uint8Array(await blob.arrayBuffer()) });
     }
-    const manifest = { format: 'nookstacks.bundle', version: 1, app: '0.1.0', scope, name,
+    const manifest = { format: 'nookstacks.bundle', version: 1, app: APP_VERSION, scope, name,
                        exported_ms: Date.now(), blobs: ids };
     const zip = zipStore([
       { name: 'nookstacks.json', data: utf8(JSON.stringify(manifest, null, 2)) },
@@ -332,7 +337,7 @@ const TEMPLATES = [
   },
   {
     id: 'zoo', name: 'Everything it opens', tint: 'sky',
-    blurb: 'One card of every kind the app can read: sheets, a notebook, a data tree, a font, an archive, a book, a drawing, a piano roll, a mesh, a diagram, a map, a .drawio and a .stl.',
+    blurb: 'One card of every kind the app can read: sheets, a notebook, a data tree, a font, an archive, a book, a drawing, a piano roll, a mesh, a diagram, a map, a .drawio, a .stl and a markdown note.',
     build(){
       return {
         groups: [
@@ -367,7 +372,8 @@ const TEMPLATES = [
           tplFile('subtitle', 'clip.srt', 'clip.srt', 'srt', 660, 2240, 560, 420),
           tplFile('calendar', 'schedule.ics', 'schedule.ics', 'ics', 1260, 2240, 460, 420),
           tplFile('contact', 'team.vcf', 'team.vcf', 'vcf', 1760, 2240, 460, 360),
-          tplFile('geo', 'site.geojson', 'site.geojson', 'geojson', 60, 2740, 560, 460)
+          tplFile('geo', 'site.geojson', 'site.geojson', 'geojson', 60, 2740, 560, 460),
+          tplFile('text', 'notes.md', 'notes.md', 'md', 1260, 2740, 460, 440)
         ]
       };
     }
@@ -3117,7 +3123,6 @@ boot();
 /* One definition drives the bar, the dropdowns, the shortcuts and the About
    sheet. Adding a command means adding a row here. */
 
-const APP_VERSION = '0.1.0';
 
 function zoomBy(f){
   cam.z = Math.min(4, Math.max(0.25, cam.z * f));

@@ -184,7 +184,7 @@ class Handler(SimpleHTTPRequestHandler):
 
             ids = sorted(collect_blob_ids(state))
             manifest = {
-                "format": "nookstacks.bundle", "version": 1, "app": "0.1.0",
+                "format": "nookstacks.bundle", "version": 1, "app": "0.3.0",
                 "scope": scope, "name": name,
                 "exported_ms": int(time.time() * 1000), "blobs": ids,
             }

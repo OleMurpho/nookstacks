@@ -49,20 +49,21 @@ that offers the two things you actually want: a template, or your own files.
 Three templates ship with the app, and they only ever *add* — your cards stay where they are:
 
 - **Start here** — six notes: dragging, regions, shortcuts, where files live.
-- **Everything it opens** — one card of every file type the app can read (18 cards).
+- **Everything it opens** — one card of every kind the app can read.
 - **Media and models** — a picture, a clip, a sound, a PDF and a model you can orbit.
 
 ## What it opens
 
 A card is not a file icon. It is the file, read in place:
 
-- **Sheets** — xlsx, xls, ods, csv and tsv as a grid, with sheet tabs and a row gutter.
-- **Documents** — PDF, markdown and text edited where they sit; notebooks (`ipynb`) with their outputs; `epub` and `fb2` as chapters.
-- **Data** — json, yaml, toml and xml as a collapsible tree, with the source one click away and editable.
-- **Drawings** — DXF as vector geometry; 3MF, GLB, GLTF, OBJ, STL, PLY, FBX and Blender files as models you can orbit; mermaid diagrams rendered from source.
-- **Sound and film** — mp3, wav, ogg, m4a, flac, mp4, webm, mov, mkv; MIDI as a piano roll that plays.
-- **Lists and containers** — zip and tar as a browsable listing you can pull files out of; subtitles as cues; `ics` calendars and `vcf` contacts; geojson, gpx and kml on a canvas.
-- **Fonts** — ttf, otf, woff and woff2 as a live specimen.
+- **Sheets** — xlsx, xlsm, xlsb, xls, ods, csv and tsv as a grid, with sheet tabs and a row gutter.
+- **Documents** — PDF; markdown, text, code and config files edited where they sit (txt, md, markdown, ini, cfg, conf, log, html, htm, css, js, mjs, ts, tsx, jsx, py, rb, go, rs, c, h, cpp, hpp, cs, java, kt, lua, sh, bash, zsh, sql, glsl, hlsl, vsh, fsh, vue, svelte); notebooks (`ipynb`) with their outputs; `epub` and `fb2` as chapters.
+- **Data** — json, jsonc, yaml, yml, toml, xml and plist as a collapsible tree, with the source one click away and editable.
+- **Drawings** — DXF as vector geometry; 3MF, GLB, GLTF, OBJ, STL, PLY, FBX, DAE and Blender (`blend`) files as models you can orbit; mermaid, mmd and drawio diagrams rendered from source.
+- **Sound and film** — mp3, wav, ogg, m4a, flac, opus, mp4, m4v, webm, mov, mkv; MIDI (`mid`, `midi`) as a piano roll that plays.
+- **Lists and containers** — zip, 7z, rar, tar, tgz, tar.gz and gz as a browsable listing you can pull files out of; subtitles (srt, vtt, ass, ssa, sbv) as cues; `ics` calendars and `vcf` contacts; geojson, gpx and kml on a canvas.
+- **Fonts** — ttf, otf, woff, woff2 and eot as a live specimen.
+- **Pictures** — png, jpg, jpeg, gif, webp, avif, bmp and svg, zoomable.
 
 Anything else keeps the plain tile and a download link. Parsers are fetched the first
 time a card needs one, so opening a board of notes costs nothing.
@@ -104,7 +105,7 @@ Sixteen palettes — Obsidian, Manuscript, Graphite, Daylight, **Electro**, **La
 
 ## Install
 
-**Windows** — [download `Nookstacks_0.1.0_x64-setup.exe`](../../releases/latest); it installs per-user, no admin rights needed.
+**Windows** — take the `Nookstacks_<version>_x64-setup.exe` from the [latest release](../../releases/latest); it installs per-user, no admin rights needed. (`0.2.3` is the current release; the installer is named for whichever version you download.)
 
 **Linux** — take the `.deb` or `.AppImage` from the same [release](../../releases/latest); the `.deb` pulls in `libwebkit2gtk-4.1`.
 
