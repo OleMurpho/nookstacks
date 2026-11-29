@@ -524,7 +524,7 @@ function addTemplate(id, asProject = false){
   built.docs.forEach(d => { d.x += dx; sh.docs.push(d); });
   built.groups.forEach(g => { g.x += dx; sh.groups.push(g); });
   closeTemplates();
-  save(); render(); fitView();
+  save(); fitView(); render();   // fit first: a board added while zoomed in must not build viewers
   note('template', t.name);
   return sh;
 }
@@ -1058,6 +1058,7 @@ async function boot(){
 }
 
 /* ---------------------------------------------------------------- camera */
+let lastZ = 1;
 const fitZoom = () => Math.min(innerWidth / (SW * 1.34), innerHeight / (SH * 1.30));
 function applyCam(animate = true){
   const w = $('#world');
@@ -1066,8 +1067,37 @@ function applyCam(animate = true){
   const cx = SW / 2 + cam.x, cy = SH / 2 + cam.y;
   const midX = (innerWidth + railW()) / 2;
   w.style.transform = `translate(${midX - cx*z}px, ${innerHeight/2 - cy*z}px) scale(${z})`;
+  if (typeof loadVisibleSoon === 'function') loadVisibleSoon();
+  if (Math.abs(z - lastZ) / (lastZ || z) > 0.12){ lastZ = z; if (typeof scheduleRender === 'function') scheduleRender(); }
   // the transition is switched by the gesture handlers, never per frame:
   // toggling it here made every mousemove start a .5s animation the next one cut short.
+}
+/* What part of the board is actually on screen, in panel coordinates, plus a
+   margin so a card is ready just before it scrolls in. */
+function visiblePanelRect(margin = 500){
+  const z = cam.z * fitZoom();
+  const cx = SW / 2 + cam.x, cy = SH / 2 + cam.y;
+  const midX = (innerWidth + railW()) / 2;
+  const tx = midX - cx * z, ty = innerHeight / 2 - cy * z;
+  return {
+    x0: -tx / z - margin, y0: -ty / z - margin,
+    x1: (innerWidth - tx) / z + margin, y1: (innerHeight - ty) / z + margin
+  };
+}
+function docInView(doc, v){
+  return doc.x < v.x1 && doc.x + doc.w > v.x0 && doc.y < v.y1 && doc.y + doc.h > v.y0;
+}
+/* A card that scrolls into view needs its file, so the pan handlers ask for it. */
+let visibleTimer = 0;
+function loadVisibleSoon(){ clearTimeout(visibleTimer); visibleTimer = setTimeout(loadVisible, 140); }
+function loadVisible(){
+  const v = visiblePanelRect();
+  const z = cam.z * fitZoom();
+  document.querySelectorAll('.panel:not(.peek) .obj').forEach(el => {
+    const doc = findDoc(el.dataset.id);
+    if (!doc || doc.w * z < 70) return;        // same threshold as the placeholder
+    if ((doc.blobId || doc.src) && !urls.has(doc.id) && docInView(doc, v)) resolveBlobUrl(doc);
+  });
 }
 function stash(){ curShelf().pan = { ...cam }; save(); }
 function screenToPanel(px, py){
@@ -1173,7 +1203,7 @@ async function resolveBlobUrl(doc){
   // several passes can be waiting on the same file; only the first one redraws
   if (urls.has(doc.id)) return;
   urls.set(doc.id, URL.createObjectURL(blob));
-  if (findDoc(doc.id)) render();
+  if (findDoc(doc.id)) scheduleRender();
 }
 
 async function storeBlob(id, blob){
@@ -1229,7 +1259,19 @@ function hydrate(el, doc){
   wireBody(el, doc);
 }
 
-function objHTML(doc){
+function objHTML(doc, tiny){
+  // At fit zoom a card is a few dozen pixels wide. Building a three.js scene or a
+  // sheet grid for one is what made a big board crawl, so a card that small gets a
+  // cheap face and upgrades to its real viewer once you zoom in.
+  if (tiny){
+    const badgeT = { note:'note', text:'doc', image:'image', pdf:'pdf', model:'3d', video:'video', audio:'audio', link:'web', file:'file' }[doc.kind]
+      || (window.NK_VIEWERS && window.NK_VIEWERS[doc.kind] && window.NK_VIEWERS[doc.kind].badge) || 'file';
+    return `<article class="obj dark tiny" data-id="${doc.id}"
+        style="left:${doc.x}px; top:${doc.y}px; width:${doc.w}px; height:${doc.h}px">
+      <div class="head"><span class="title">${esc(doc.title)}</span></div>
+      <div class="body"><div class="tinyface">${esc(badgeT)}</div></div>
+    </article>`;
+  }
   const dark = !['note','text'].includes(doc.kind);
   const badge = { note:'note', text:'doc', image:'image', pdf:'pdf', model:'3d', video:'video', audio:'audio', link:'web', file:'file' }[doc.kind]
     || (window.NK_VIEWERS && window.NK_VIEWERS[doc.kind] && window.NK_VIEWERS[doc.kind].badge) || 'file';
@@ -1399,11 +1441,19 @@ function disposeViewers(){
 }
 
 /* ---------------------------------------------------------------- render */
+/* Eleven files landing together used to mean eleven full rebuilds of the board;
+   they now share one. */
+let renderTimer = 0;
+function scheduleRender(){
+  if (renderTimer) return;
+  renderTimer = setTimeout(() => { renderTimer = 0; render(); }, 120);
+}
 function render(){
   disposeViewers();
   const shelflist = curLevel().shelves;
   const cur = shelflist[shelf];
   const world = $('#world');
+  const zNow = cam.z * fitZoom();
   const parts = [];
   const panel = (s, isCur, side) => {
     const groups = s.groups.map(g => `<div class="group${gsel.has(g.id) ? ' selected' : ''}" data-gid="${g.id}" style="left:${g.x}px;top:${g.y}px;width:${g.w}px;height:${g.h}px;${regionVars(g)}">
@@ -1411,7 +1461,7 @@ function render(){
         <i class="gh" data-dir="nw"></i><i class="gh" data-dir="ne"></i><i class="gh" data-dir="sw"></i><i class="gh" data-dir="se"></i>
       </div>`).join('');
     return `<div class="panel ${isCur ? '' : 'peek ' + (side||'')}" style="left:${isCur ? 0 : (side === 'left' ? -(SW+GAP) : SW+GAP)}px;top:0">
-      <div class="label"><b>${esc(s.name)}</b></div>${groups}${s.docs.map(objHTML).join('')}</div>`;
+      <div class="label"><b>${esc(s.name)}</b></div>${groups}${s.docs.map(d => objHTML(d, d.w * zNow < 70)).join('')}</div>`;
   };
   parts.push(panel(cur, true));
   world.innerHTML = parts.join('');
@@ -1430,11 +1480,15 @@ function render(){
   cur.groups.forEach(g => { if (!g.id) g.id = 'g' + Math.random().toString(36).slice(2,9); });
 
   // wire current panel only
+  const viewRect = visiblePanelRect();
   world.querySelectorAll('.panel:not(.peek) .obj').forEach(el => {
     const doc = findDoc(el.dataset.id);
     if (!doc) return;
-    if ((doc.blobId || doc.src) && !urls.has(doc.id)) resolveBlobUrl(doc);
-    wireBody(el, doc);
+    // A placeholder card still has to drag, select and delete like any other; only
+    // the viewer and its file are deferred until the card is big enough to read.
+    const tiny = doc.w * zNow < 70;
+    if (!tiny && (doc.blobId || doc.src) && !urls.has(doc.id) && docInView(doc, viewRect)) resolveBlobUrl(doc);
+    if (!tiny) wireBody(el, doc);
     wireHead(el, doc);
     wireHandles(el, doc);
     el.addEventListener('pointerdown', e => {
@@ -1445,7 +1499,7 @@ function render(){
       else { selected = doc.id; paintSelection(); }
     }, true);
     el.querySelector('.close').onclick = e => { e.stopPropagation(); removeDoc(doc.id); };
-    if (doc.kind === 'model'){
+    if (!tiny && doc.kind === 'model'){
       const canvas = el.querySelector('canvas.mesh');
       if (canvas) makeViewer(canvas, doc).then(v => {
         if (v && document.body.contains(canvas)) viewers.push(v); else if (v && v.dispose) v.dispose();

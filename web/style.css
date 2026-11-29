@@ -615,3 +615,10 @@ body.booting #cylinder { visibility: hidden; }
 /* the dev build wears the blue-grey of its icon, not the amber of the release */
 .is-dev #menubar .mb-mark{background:#6c8eb0; box-shadow:none}
 .is-dev #stage{--accent:#6c8eb0}
+
+/* A card too small on screen for a live viewer shows its kind instead of building
+   one; the real viewer arrives when you zoom past the threshold. */
+.obj.tiny .head{padding:2px 6px}
+.obj.tiny .head .title{font-size:9px; opacity:.5; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.obj.tiny .body{display:flex; align-items:center; justify-content:center}
+.obj.tiny .tinyface{font-size:9px; letter-spacing:.14em; text-transform:uppercase; opacity:.35}
