@@ -1058,7 +1058,7 @@ async function boot(){
 }
 
 /* ---------------------------------------------------------------- camera */
-let lastZ = 1;
+let lastTiny = 300 * 1 * 1 < 70;
 const fitZoom = () => Math.min(innerWidth / (SW * 1.34), innerHeight / (SH * 1.30));
 function applyCam(animate = true){
   const w = $('#world');
@@ -1068,7 +1068,10 @@ function applyCam(animate = true){
   const midX = (innerWidth + railW()) / 2;
   w.style.transform = `translate(${midX - cx*z}px, ${innerHeight/2 - cy*z}px) scale(${z})`;
   if (typeof loadVisibleSoon === 'function') loadVisibleSoon();
-  if (Math.abs(z - lastZ) / (lastZ || z) > 0.12){ lastZ = z; if (typeof scheduleRender === 'function') scheduleRender(); }
+  // a pan changes nothing structurally, so it never repaints. Only crossing the
+  // point where cards stop being placeholders needs a rebuild, and that happens once.
+  const nowTiny = 300 * z < 70;
+  if (nowTiny !== lastTiny){ lastTiny = nowTiny; if (typeof scheduleRender === 'function') scheduleRender(); }
   // the transition is switched by the gesture handlers, never per frame:
   // toggling it here made every mousemove start a .5s animation the next one cut short.
 }
@@ -1203,7 +1206,7 @@ async function resolveBlobUrl(doc){
   // several passes can be waiting on the same file; only the first one redraws
   if (urls.has(doc.id)) return;
   urls.set(doc.id, URL.createObjectURL(blob));
-  if (findDoc(doc.id)) scheduleRender();
+  refreshCard(doc.id);          // its card, not the whole board
 }
 
 async function storeBlob(id, blob){
@@ -1214,6 +1217,26 @@ async function storeBlob(id, blob){
   }
 }
 
+/* One card's file arrived, or one card came into view: rebuild that card's body
+   and leave every other card alone. Rebuilding the board here is what made
+   panning look like a reload — every viewer was disposed and remade. */
+function refreshCard(id){
+  const el = document.querySelector('#world .panel:not(.peek) .obj[data-id="' + id + '"]');
+  const doc = findDoc(id);
+  if (!el || !doc || el.classList.contains('tiny')) return;
+  if (!urls.has(doc.id) && (doc.blobId || doc.src)) return;   // nothing to show yet
+  const holder = document.createElement('div');
+  holder.innerHTML = objHTML(doc);
+  const freshBody = holder.firstElementChild && holder.firstElementChild.querySelector('.body');
+  const oldBody = el.querySelector('.body');
+  if (!freshBody || !oldBody) return;
+  oldBody.replaceWith(freshBody);
+  wireBody(el, doc);
+  if (doc.kind === 'model'){
+    const canvas = el.querySelector('canvas.mesh');
+    if (canvas) makeViewer(canvas, doc).then(v => { if (v) viewers.push(v); }).catch(() => {});
+  }
+}
 function bodyHTML(doc){
   const V = window.NK_VIEWERS && window.NK_VIEWERS[doc.kind];
   if (V && V.html) return V.html(doc, NKAPI);
