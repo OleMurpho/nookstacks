@@ -336,49 +336,6 @@ const TEMPLATES = [
     }
   },
   {
-    id: 'zoo', name: 'Everything it opens', tint: 'sky',
-    blurb: 'One card of every kind the app can read: sheets, a notebook, a data tree, a font, an archive, a book, a drawing, a piano roll, a mesh, a diagram, a map, a .drawio, a .stl and a markdown note.',
-    build(){
-      return {
-        groups: [
-          tplRegion('SHEETS AND DATA', 20, 60, 1240, 1000, 'amber'),
-          tplRegion('DOCUMENTS AND DIAGRAMS', 1220, 60, 1040, 1000, 'sky'),
-          tplRegion('DRAWINGS AND SOUND', 20, 1080, 2220, 1060, 'violet'),
-          tplRegion('FILES AND LISTS', 20, 2200, 2220, 1000, 'mint')
-        ],
-        docs: [
-          tplDoc('note', 'Every kind of file', 660, 2740, 560, 420,
-            { text: '<p>The same board, opened with a viewer for each kind: a sheet grid, a notebook, a tree, a font specimen, an archive listing, subtitles, a calendar, contacts, a book, a drawing, a piano roll, a mesh, a diagram and a map.</p><p>Anything without a viewer keeps the plain file tile and a download link.</p>' }),
-
-          tplFile('sheet', 'inventory.xlsx', 'inventory.xlsx', 'xlsx', 60, 100, 560, 440),
-          tplFile('sheet', 'parts.csv', 'parts.csv', 'csv', 660, 100, 560, 440),
-          tplFile('notebook', 'ring-buffer.ipynb', 'ring-buffer.ipynb', 'ipynb', 60, 600, 560, 460),
-          tplFile('data', 'config.json', 'config.json', 'json', 660, 600, 560, 460),
-
-          tplFile('font', 'example-font.ttf', 'example-font.ttf', 'ttf', 1260, 100, 460, 440),
-          tplFile('diagram', 'flow.mmd', 'flow.mmd', 'mmd', 1760, 100, 460, 440),
-          tplFile('data', 'settings.yaml', 'settings.yaml', 'yaml', 1260, 600, 460, 460),
-          tplFile('data', 'pyproject.toml', 'pyproject.toml', 'toml', 1760, 600, 460, 460),
-
-          tplFile('cad', 'bracket.dxf', 'bracket.dxf', 'dxf', 60, 1120, 560, 480),
-          tplFile('mesh3mf', 'cube.3mf', 'cube.3mf', '3mf', 660, 1120, 560, 480),
-          tplFile('ebook', 'field-notes.epub', 'field-notes.epub', 'epub', 1260, 1120, 460, 520),
-          tplFile('midi', 'scale.mid', 'scale.mid', 'mid', 1760, 1120, 460, 400),
-
-          tplFile('drawio', 'flow.drawio', 'flow.drawio', 'drawio', 60, 1660, 560, 460),
-          tplFile('model', 'example-washer.stl', 'example-washer.stl', 'stl', 660, 1660, 560, 460),
-
-          tplFile('archive', 'bundle.zip', 'bundle.zip', 'zip', 60, 2240, 560, 460),
-          tplFile('subtitle', 'clip.srt', 'clip.srt', 'srt', 660, 2240, 560, 420),
-          tplFile('calendar', 'schedule.ics', 'schedule.ics', 'ics', 1260, 2240, 460, 420),
-          tplFile('contact', 'team.vcf', 'team.vcf', 'vcf', 1760, 2240, 460, 360),
-          tplFile('geo', 'site.geojson', 'site.geojson', 'geojson', 60, 2740, 560, 460),
-          tplFile('text', 'notes.md', 'notes.md', 'md', 1260, 2740, 460, 440)
-        ]
-      };
-    }
-  },
-  {
     id: 'media', name: 'Media and models', tint: 'violet',
     blurb: 'A picture, a clip, a sound, a PDF and a 3D model — the cards that play, orbit and zoom.',
     build(){
