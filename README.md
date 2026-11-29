@@ -46,11 +46,17 @@ sha256 published with that release, runs it and reopens Nookstacks on the new ve
 Nothing is created for you. The first board is blank, with one empty project and a card
 that offers the two things you actually want: a template, or your own files.
 
-Three templates ship with the app, and they only ever *add* — your cards stay where they are:
+Four templates ship with the app, and they only ever *add* — your cards stay where they are:
 
 - **Start here** — six notes: dragging, regions, shortcuts, where files live.
 - **Everything it opens** — one card of every kind the app can read.
 - **Media and models** — a picture, a clip, a sound, a PDF and a model you can orbit.
+- **Every file type** — one card for each of the 111 extensions the app accepts, in 20 regions:
+  every code and config suffix, every sheet and data format, fonts, archives, subtitles,
+  calendars, contacts, books, CAD, MIDI, meshes, diagrams, maps, 3D models, pictures, PDF,
+  film and sound. Sample files for 100 of them ship alongside it; the rest are listed with
+  `(no sample)` because the format cannot be synthesised here (xls, xlsb, otf, woff, woff2,
+  eot, 7z, rar, fbx, blend).
 
 ## What it opens
 
