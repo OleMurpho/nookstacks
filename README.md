@@ -54,9 +54,10 @@ Four templates ship with the app, and they only ever *add* — your cards stay w
 - **Every file type** — one card for each of the 111 extensions the app accepts, in 20 regions:
   every code and config suffix, every sheet and data format, fonts, archives, subtitles,
   calendars, contacts, books, CAD, MIDI, meshes, diagrams, maps, 3D models, pictures, PDF,
-  film and sound. Sample files for 100 of them ship alongside it; the rest are listed with
-  `(no sample)` because the format cannot be synthesised here (xls, xlsb, otf, woff, woff2,
-  eot, 7z, rar, fbx, blend).
+  film and sound. Every card has a real sample file behind it; the ones this machine cannot
+  synthesise (xls, xlsb, rar, 7z, fbx, otf, blend) come from permissively licensed upstream
+  projects, and the rest of the font containers (woff, woff2, eot) are generated from the
+  shipped ttf. Sources are listed in `web/demo/all/LICENSES.md`.
 
 ## What it opens
 
