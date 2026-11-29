@@ -1,0 +1,5 @@
+name: example
+count: 3
+parts:
+  - id: 1
+  - id: 2
